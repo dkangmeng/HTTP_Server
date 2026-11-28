@@ -7,10 +7,15 @@
 #include <errno.h>
 #include <unistd.h>
 
+#define BUFFER_SIZE 4096
+
 int main() {
 	// Disable output buffering
 	setbuf(stdout, NULL);
  	setbuf(stderr, NULL);
+
+	char buffer[BUFFER_SIZE] = {0};
+
 
 	// You can use print statements as follows for debugging, they'll be visible when running tests.
 	printf("Logs from your program will appear here!\n");
@@ -56,10 +61,24 @@ int main() {
 	accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
 	printf("Client connected\n");
 
-	//recv(server_fd, NULL, 1024 , 0);
+	// recv(server_fd, NULL, 1024 , 0);
 
-	send(server_fd, "HTTP/1.1 200 OK\r\n\r\n", 1024 , 0);
+	// send(server_fd, "HTTP/1.1 200 OK\r\n\r\n", 1024 , 0);
 	
+	      ssize_t bytes_read = recv(server_fd, buffer, BUFFER_SIZE - 1, 0);
+        if (bytes_read > 0) {
+            buffer[bytes_read] = '\0';
+            printf("Received Request:\n%s\n", buffer);
+
+            // 6. Send a valid HTTP response
+            const char *response = 
+                "HTTP/1.1 200 OK\r\n"
+
+                "\r\n";
+            send(server_fd, response, strlen(response), 0);
+        }
+
+
 	close(server_fd);
 
 	return 0;
