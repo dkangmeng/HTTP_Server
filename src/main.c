@@ -58,13 +58,15 @@ int main() {
 	printf("Waiting for a client to connect...\n");
 	client_addr_len = sizeof(client_addr);
 	
-	accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+
+	// Accept a client connection and put it in a new socket descriptor
+	int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
 	printf("Client connected\n");
 
-	recv(server_fd, buffer, BUFFER_SIZE - 1, 0);
+	recv(client_fd, buffer, BUFFER_SIZE - 1, 0);
 	printf("Received Request:\n%s\n", buffer);
 
-	send(server_fd, "HTTP/1.1 200 OK\r\n\r\n", 1024 , 0);
+	send(client_fd, "HTTP/1.1 200 OK\r\n\r\n", 1024 , 0);
 
 	// ssize_t bytes_read = recv(server_fd, buffer, BUFFER_SIZE - 1, 0);
    	// 	if (bytes_read > 0) {
@@ -79,6 +81,7 @@ int main() {
     //         send(server_fd, response, strlen(response), 0);
     // 	}
 
+	close(client_fd);
 	close(server_fd);
 
 	return 0;
