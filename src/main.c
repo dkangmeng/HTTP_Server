@@ -64,7 +64,7 @@ int main() {
 	// recv(server_fd, NULL, 1024 , 0);
 
 	// send(server_fd, "HTTP/1.1 200 OK\r\n\r\n", 1024 , 0);
-	
+	 while (1) {
 	      ssize_t bytes_read = recv(server_fd, buffer, BUFFER_SIZE - 1, 0);
         if (bytes_read > 0) {
             buffer[bytes_read] = '\0';
@@ -77,7 +77,7 @@ int main() {
                 "\r\n";
             send(server_fd, response, strlen(response), 0);
         }
-
+	}
 
 	close(server_fd);
 
