@@ -22,10 +22,12 @@ int parse(const char* request){
 	if (strcmp(dest, "/") == 0) {
 		printf("Path is root: %s\n", dest);
 		printf("Extracted path: %.*s\n", (int)(end_of_path - start_of_path), dest);
+		return 1;
 	}
 	else {
 		printf("Path is not root: %s\n", dest);
 		printf("Extracted path: %.*s\n", (int)(end_of_path - start_of_path), dest);
+		return 0;
 	}
 }
   
@@ -45,14 +47,27 @@ void *handle_client(void *arg) {
         // Parse request here if needed (buffer contains the HTTP request)
 		//printf("Received request:\n%s\n", buffer);
 		parse (buffer);
+		if (parse(buffer) == 1) {
         const char *response = 
             "HTTP/1.1 200 OK\r\n"
             "Content-Type: text/plain\r\n"
             "Content-Length: 14\r\n"
             "\r\n"
             "Hello, World!\n";
-
+		
         send(client_fd, response, strlen(response), 0);
+		}
+		else {
+			
+			const char *response = 
+			"HTTP/1.1 404 Not Found\r\n"
+			"Content-Type: text/plain\r\n"
+			"Content-Length: 1\r\n"
+			"\r\n"
+			"Not Found\n";
+		
+		send(client_fd, response, strlen(response), 0);
+		}
     }
 
 
